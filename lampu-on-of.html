@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animasi Lampu Tarik</title>
+    <style>
+        /* 1. RESET & LAYOUT DASAR */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Lampu menggantung dari atas */
+            background-color: #222; /* Warna gelap (Mati) */
+            transition: background-color 0.5s ease; /* Transisi halus saat lampu nyala */
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        /* Kelas saat lampu menyala (diaktifkan via JS) */
+        body.on {
+            background-color: #f0f0f0; /* Warna terang (Nyala) */
+        }
+
+        /* 2. WADAH LAMPU */
+        .lamp-container {
+            position: relative;
+            top: -20px; /* Sedikit di atas layar */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 3. KABEL UTAMA & FITTING */
+        .wire {
+            width: 4px;
+            height: 100px;
+            background: #333;
+        }
+
+        .fixture {
+            width: 40px;
+            height: 30px;
+            background: #444;
+            border-radius: 5px 5px 0 0;
+        }
+
+        /* 4. BOHLAM (BULB) */
+        .bulb {
+            width: 80px;
+            height: 80px;
+            background: #555; /* Warna mati */
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Bagian bawah bohlam agar terlihat agak lonjong */
+        .bulb::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            width: 40px;
+            height: 30px;
+            background: #555;
+            transition: all 0.3s ease;
+        }
+
+        /* Efek NYALA pada Bohlam */
+        body.on .bulb, 
+        body.on .bulb::after {
+            background: #ffeb3b; /* Kuning terang */
+            box-shadow: 0 0 50px #ffeb3b, 0 0 100px #ffeb3b; /* Efek Glow */
+        }
+
+        /* 5. TALI SAKLAR (SWITCH CORD) */
+        .switch-cord {
+            position: relative;
+            top: -30px; /* Agar muncul dari dalam fitting */
+            left: 15px; /* Sedikit ke kanan */
+            z-index: 1;
+            cursor: pointer; /* Menunjukkan bisa diklik */
+            transform-origin: top center;
+        }
+
+        .string {
+            width: 2px;
+            height: 150px;
+            background: #d35400;
+            margin: 0 auto;
+        }
+
+        .handle {
+            width: 15px;
+            height: 25px;
+            background: #e67e22;
+            border-radius: 5px;
+            margin: 0 auto;
+            position: relative;
+            top: -2px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* 6. ANIMASI TARIKAN (BOUNCE) */
+        /* Kelas ini ditambahkan sebentar saat diklik */
+        .pulled {
+            animation: pull-animation 0.6s ease-out;
+        }
+
+        @keyframes pull-animation {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(1.3) translateY(20px); } /* Melar ke bawah */
+            100% { transform: scaleY(1); } /* Kembali normal */
+        }
+
+        /* Teks instruksi */
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            color: #888;
+            transition: color 0.5s;
+        }
+        body.on .instruction {
+            color: #333;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="lamp-container">
+        <div class="wire"></div>
+        <div class="fixture"></div>
+        
+        <div class="bulb"></div>
+
+        <div class="switch-cord" id="cord">
+            <div class="string"></div>
+            <div class="handle"></div>
+        </div>
+    </div>
+
+    <div class="instruction">Tarik tali untuk menyalakan/mematikan</div>
+
+    <script>
+        // Mengambil elemen
+        const cord = document.getElementById('cord');
+        const body = document.body;
+        // Audio opsional (suara klik) - uncomment jika punya file mp3
+        // const clickSound = new Audio('click.mp3'); 
+
+        cord.addEventListener('click', function() {
+            // 1. Toggle kelas 'on' pada body untuk mengubah warna background dan lampu
+            body.classList.toggle('on');
+
+            // 2. Jalankan animasi tali
+            // Kita hapus dulu kelasnya (jika ada), lalu tambah lagi agar animasi restart
+            cord.classList.remove('pulled');
+            
+            // Trik 'void offsetWidth' memaksa browser merender ulang (reflow)
+            // Ini penting agar animasi bisa diputar berulang kali setiap klik
+            void cord.offsetWidth; 
+
+            cord.classList.add('pulled');
+
+            // 3. Mainkan suara (opsional)
+            // if(clickSound) clickSound.play();
+        });
+    </script>
+</body>
+</html>
